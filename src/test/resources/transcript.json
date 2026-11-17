@@ -1,0 +1,930 @@
+{
+  "format": "2.9",
+  "job": {
+    "created_at": "2026-11-06T21:25:10.087Z",
+    "data_name": "test_audio_1.m4a",
+    "duration": 30,
+    "id": "bvfd5d9t3u"
+  },
+  "metadata": {
+    "created_at": "2026-11-06T21:25:10.854089Z",
+    "language_pack_info": {
+      "adapted": false,
+      "itn": true,
+      "language_description": "French",
+      "word_delimiter": " ",
+      "writing_direction": "left-to-right"
+    },
+    "orchestrator_version": "2026.10.24+f85db168f4+17.0.0",
+    "transcription_config": {
+      "language": "fr"
+    },
+    "type": "transcription"
+  },
+  "results": [
+    {
+      "alternatives": [
+        {
+          "confidence": 1.0,
+          "content": "Ensemble",
+          "language": "fr",
+          "speaker": "UU"
+        }
+      ],
+      "end_time": 0.68,
+      "start_time": 0.0,
+      "type": "word"
+    },
+    {
+      "alternatives": [
+        {
+          "confidence": 1.0,
+          "content": "le",
+          "language": "fr",
+          "speaker": "UU"
+        }
+      ],
+      "end_time": 0.88,
+      "start_time": 0.68,
+      "type": "word"
+    },
+    {
+      "alternatives": [
+        {
+          "confidence": 1.0,
+          "content": "français",
+          "language": "fr",
+          "speaker": "UU"
+        }
+      ],
+      "end_time": 1.4,
+      "start_time": 0.88,
+      "type": "word"
+    },
+    {
+      "alternatives": [
+        {
+          "confidence": 1.0,
+          "content": ".",
+          "language": "fr",
+          "speaker": "UU"
+        }
+      ],
+      "attaches_to": "previous",
+      "end_time": 1.4,
+      "is_eos": true,
+      "start_time": 1.4,
+      "type": "punctuation"
+    },
+    {
+      "alternatives": [
+        {
+          "confidence": 1.0,
+          "content": "Aujourd'hui",
+          "language": "fr",
+          "speaker": "UU"
+        }
+      ],
+      "end_time": 3.2,
+      "start_time": 2.44,
+      "type": "word"
+    },
+    {
+      "alternatives": [
+        {
+          "confidence": 1.0,
+          "content": ",",
+          "language": "fr",
+          "speaker": "UU"
+        }
+      ],
+      "attaches_to": "previous",
+      "end_time": 3.2,
+      "is_eos": false,
+      "start_time": 3.2,
+      "type": "punctuation"
+    },
+    {
+      "alternatives": [
+        {
+          "confidence": 1.0,
+          "content": "on",
+          "language": "fr",
+          "speaker": "UU"
+        }
+      ],
+      "end_time": 3.4,
+      "start_time": 3.2,
+      "type": "word"
+    },
+    {
+      "alternatives": [
+        {
+          "confidence": 1.0,
+          "content": "va",
+          "language": "fr",
+          "speaker": "UU"
+        }
+      ],
+      "end_time": 3.56,
+      "start_time": 3.4,
+      "type": "word"
+    },
+    {
+      "alternatives": [
+        {
+          "confidence": 1.0,
+          "content": "parler",
+          "language": "fr",
+          "speaker": "UU"
+        }
+      ],
+      "end_time": 3.92,
+      "start_time": 3.56,
+      "type": "word"
+    },
+    {
+      "alternatives": [
+        {
+          "confidence": 1.0,
+          "content": "de",
+          "language": "fr",
+          "speaker": "UU"
+        }
+      ],
+      "end_time": 4.08,
+      "start_time": 3.92,
+      "type": "word"
+    },
+    {
+      "alternatives": [
+        {
+          "confidence": 0.78,
+          "content": "livres",
+          "language": "fr",
+          "speaker": "UU"
+        }
+      ],
+      "end_time": 4.4,
+      "start_time": 4.08,
+      "type": "word"
+    },
+    {
+      "alternatives": [
+        {
+          "confidence": 0.94,
+          "content": "audio",
+          "language": "fr",
+          "speaker": "UU"
+        }
+      ],
+      "end_time": 4.84,
+      "start_time": 4.4,
+      "type": "word"
+    },
+    {
+      "alternatives": [
+        {
+          "confidence": 1.0,
+          "content": "et",
+          "language": "fr",
+          "speaker": "UU"
+        }
+      ],
+      "end_time": 5.32,
+      "start_time": 5.08,
+      "type": "word"
+    },
+    {
+      "alternatives": [
+        {
+          "confidence": 1.0,
+          "content": "de",
+          "language": "fr",
+          "speaker": "UU"
+        }
+      ],
+      "end_time": 5.44,
+      "start_time": 5.32,
+      "type": "word"
+    },
+    {
+      "alternatives": [
+        {
+          "confidence": 1.0,
+          "content": "la",
+          "language": "fr",
+          "speaker": "UU"
+        }
+      ],
+      "end_time": 5.56,
+      "start_time": 5.44,
+      "type": "word"
+    },
+    {
+      "alternatives": [
+        {
+          "confidence": 0.99,
+          "content": "plateforme",
+          "language": "fr",
+          "speaker": "UU"
+        }
+      ],
+      "end_time": 6.24,
+      "start_time": 5.56,
+      "type": "word"
+    },
+    {
+      "alternatives": [
+        {
+          "confidence": 1.0,
+          "content": "Audible",
+          "language": "fr",
+          "speaker": "UU"
+        }
+      ],
+      "end_time": 7.08,
+      "start_time": 6.32,
+      "type": "word"
+    },
+    {
+      "alternatives": [
+        {
+          "confidence": 1.0,
+          "content": ".",
+          "language": "fr",
+          "speaker": "UU"
+        }
+      ],
+      "attaches_to": "previous",
+      "end_time": 7.08,
+      "is_eos": true,
+      "start_time": 7.08,
+      "type": "punctuation"
+    },
+    {
+      "alternatives": [
+        {
+          "confidence": 1.0,
+          "content": "Alors",
+          "language": "fr",
+          "speaker": "UU"
+        }
+      ],
+      "end_time": 8.88,
+      "start_time": 8.24,
+      "type": "word"
+    },
+    {
+      "alternatives": [
+        {
+          "confidence": 1.0,
+          "content": ",",
+          "language": "fr",
+          "speaker": "UU"
+        }
+      ],
+      "attaches_to": "previous",
+      "end_time": 8.88,
+      "is_eos": false,
+      "start_time": 8.88,
+      "type": "punctuation"
+    },
+    {
+      "alternatives": [
+        {
+          "confidence": 1.0,
+          "content": "c'est",
+          "language": "fr",
+          "speaker": "UU"
+        }
+      ],
+      "end_time": 9.56,
+      "start_time": 9.12,
+      "type": "word"
+    },
+    {
+      "alternatives": [
+        {
+          "confidence": 1.0,
+          "content": "quoi",
+          "language": "fr",
+          "speaker": "UU"
+        }
+      ],
+      "end_time": 10.04,
+      "start_time": 9.56,
+      "type": "word"
+    },
+    {
+      "alternatives": [
+        {
+          "confidence": 1.0,
+          "content": "un",
+          "language": "fr",
+          "speaker": "UU"
+        }
+      ],
+      "end_time": 10.32,
+      "start_time": 10.04,
+      "type": "word"
+    },
+    {
+      "alternatives": [
+        {
+          "confidence": 1.0,
+          "content": "livre",
+          "language": "fr",
+          "speaker": "UU"
+        }
+      ],
+      "end_time": 10.68,
+      "start_time": 10.32,
+      "type": "word"
+    },
+    {
+      "alternatives": [
+        {
+          "confidence": 1.0,
+          "content": "audio",
+          "language": "fr",
+          "speaker": "UU"
+        }
+      ],
+      "end_time": 11.16,
+      "start_time": 10.68,
+      "type": "word"
+    },
+    {
+      "alternatives": [
+        {
+          "confidence": 1.0,
+          "content": "?",
+          "language": "fr",
+          "speaker": "UU"
+        }
+      ],
+      "attaches_to": "previous",
+      "end_time": 11.16,
+      "is_eos": true,
+      "start_time": 11.16,
+      "type": "punctuation"
+    },
+    {
+      "alternatives": [
+        {
+          "confidence": 1.0,
+          "content": "Un",
+          "language": "fr",
+          "speaker": "UU"
+        }
+      ],
+      "end_time": 12.6,
+      "start_time": 12.36,
+      "type": "word"
+    },
+    {
+      "alternatives": [
+        {
+          "confidence": 1.0,
+          "content": "livre",
+          "language": "fr",
+          "speaker": "UU"
+        }
+      ],
+      "end_time": 12.92,
+      "start_time": 12.6,
+      "type": "word"
+    },
+    {
+      "alternatives": [
+        {
+          "confidence": 1.0,
+          "content": "audio",
+          "language": "fr",
+          "speaker": "UU"
+        }
+      ],
+      "end_time": 13.44,
+      "start_time": 12.92,
+      "type": "word"
+    },
+    {
+      "alternatives": [
+        {
+          "confidence": 1.0,
+          "content": ",",
+          "language": "fr",
+          "speaker": "UU"
+        }
+      ],
+      "attaches_to": "previous",
+      "end_time": 13.44,
+      "is_eos": false,
+      "start_time": 13.44,
+      "type": "punctuation"
+    },
+    {
+      "alternatives": [
+        {
+          "confidence": 1.0,
+          "content": "c'est",
+          "language": "fr",
+          "speaker": "UU"
+        }
+      ],
+      "end_time": 13.8,
+      "start_time": 13.52,
+      "type": "word"
+    },
+    {
+      "alternatives": [
+        {
+          "confidence": 1.0,
+          "content": "un",
+          "language": "fr",
+          "speaker": "UU"
+        }
+      ],
+      "end_time": 13.92,
+      "start_time": 13.8,
+      "type": "word"
+    },
+    {
+      "alternatives": [
+        {
+          "confidence": 1.0,
+          "content": "livre",
+          "language": "fr",
+          "speaker": "UU"
+        }
+      ],
+      "end_time": 14.24,
+      "start_time": 13.92,
+      "type": "word"
+    },
+    {
+      "alternatives": [
+        {
+          "confidence": 1.0,
+          "content": "qu'on",
+          "language": "fr",
+          "speaker": "UU"
+        }
+      ],
+      "end_time": 14.56,
+      "start_time": 14.24,
+      "type": "word"
+    },
+    {
+      "alternatives": [
+        {
+          "confidence": 1.0,
+          "content": "écoute",
+          "language": "fr",
+          "speaker": "UU"
+        }
+      ],
+      "end_time": 15.08,
+      "start_time": 14.56,
+      "type": "word"
+    },
+    {
+      "alternatives": [
+        {
+          "confidence": 1.0,
+          "content": ".",
+          "language": "fr",
+          "speaker": "UU"
+        }
+      ],
+      "attaches_to": "previous",
+      "end_time": 15.08,
+      "is_eos": true,
+      "start_time": 15.08,
+      "type": "punctuation"
+    },
+    {
+      "alternatives": [
+        {
+          "confidence": 0.95,
+          "content": "Quelqu'un",
+          "language": "fr",
+          "speaker": "UU"
+        }
+      ],
+      "end_time": 16.6,
+      "start_time": 15.88,
+      "type": "word"
+    },
+    {
+      "alternatives": [
+        {
+          "confidence": 0.99,
+          "content": "lit",
+          "language": "fr",
+          "speaker": "UU"
+        }
+      ],
+      "end_time": 17.08,
+      "start_time": 16.72,
+      "type": "word"
+    },
+    {
+      "alternatives": [
+        {
+          "confidence": 1.0,
+          "content": "le",
+          "language": "fr",
+          "speaker": "UU"
+        }
+      ],
+      "end_time": 17.24,
+      "start_time": 17.08,
+      "type": "word"
+    },
+    {
+      "alternatives": [
+        {
+          "confidence": 1.0,
+          "content": "texte",
+          "language": "fr",
+          "speaker": "UU"
+        }
+      ],
+      "end_time": 17.72,
+      "start_time": 17.24,
+      "type": "word"
+    },
+    {
+      "alternatives": [
+        {
+          "confidence": 1.0,
+          "content": "à",
+          "language": "fr",
+          "speaker": "UU"
+        }
+      ],
+      "end_time": 17.88,
+      "start_time": 17.72,
+      "type": "word"
+    },
+    {
+      "alternatives": [
+        {
+          "confidence": 1.0,
+          "content": "voix",
+          "language": "fr",
+          "speaker": "UU"
+        }
+      ],
+      "end_time": 18.08,
+      "start_time": 17.88,
+      "type": "word"
+    },
+    {
+      "alternatives": [
+        {
+          "confidence": 1.0,
+          "content": "haute",
+          "language": "fr",
+          "speaker": "UU"
+        }
+      ],
+      "end_time": 18.4,
+      "start_time": 18.08,
+      "type": "word"
+    },
+    {
+      "alternatives": [
+        {
+          "confidence": 1.0,
+          "content": "et",
+          "language": "fr",
+          "speaker": "UU"
+        }
+      ],
+      "end_time": 19.08,
+      "start_time": 18.84,
+      "type": "word"
+    },
+    {
+      "alternatives": [
+        {
+          "confidence": 1.0,
+          "content": "nous",
+          "language": "fr",
+          "speaker": "UU"
+        }
+      ],
+      "end_time": 19.4,
+      "start_time": 19.08,
+      "type": "word"
+    },
+    {
+      "alternatives": [
+        {
+          "confidence": 1.0,
+          "content": "on",
+          "language": "fr",
+          "speaker": "UU"
+        }
+      ],
+      "end_time": 20.04,
+      "start_time": 19.72,
+      "type": "word"
+    },
+    {
+      "alternatives": [
+        {
+          "confidence": 1.0,
+          "content": "écoute",
+          "language": "fr",
+          "speaker": "UU"
+        }
+      ],
+      "end_time": 20.48,
+      "start_time": 20.04,
+      "type": "word"
+    },
+    {
+      "alternatives": [
+        {
+          "confidence": 1.0,
+          "content": ".",
+          "language": "fr",
+          "speaker": "UU"
+        }
+      ],
+      "attaches_to": "previous",
+      "end_time": 20.48,
+      "is_eos": true,
+      "start_time": 20.48,
+      "type": "punctuation"
+    },
+    {
+      "alternatives": [
+        {
+          "confidence": 1.0,
+          "content": "C'est",
+          "language": "fr",
+          "speaker": "UU"
+        }
+      ],
+      "end_time": 22.32,
+      "start_time": 21.92,
+      "type": "word"
+    },
+    {
+      "alternatives": [
+        {
+          "confidence": 1.0,
+          "content": "comme",
+          "language": "fr",
+          "speaker": "UU"
+        }
+      ],
+      "end_time": 22.72,
+      "start_time": 22.32,
+      "type": "word"
+    },
+    {
+      "alternatives": [
+        {
+          "confidence": 1.0,
+          "content": "une",
+          "language": "fr",
+          "speaker": "UU"
+        }
+      ],
+      "end_time": 23.12,
+      "start_time": 22.84,
+      "type": "word"
+    },
+    {
+      "alternatives": [
+        {
+          "confidence": 1.0,
+          "content": "histoire",
+          "language": "fr",
+          "speaker": "UU"
+        }
+      ],
+      "end_time": 24.0,
+      "start_time": 23.24,
+      "type": "word"
+    },
+    {
+      "alternatives": [
+        {
+          "confidence": 1.0,
+          "content": "racontée",
+          "language": "fr",
+          "speaker": "UU"
+        }
+      ],
+      "end_time": 24.84,
+      "start_time": 24.0,
+      "type": "word"
+    },
+    {
+      "alternatives": [
+        {
+          "confidence": 1.0,
+          "content": ",",
+          "language": "fr",
+          "speaker": "UU"
+        }
+      ],
+      "attaches_to": "previous",
+      "end_time": 24.84,
+      "is_eos": false,
+      "start_time": 24.84,
+      "type": "punctuation"
+    },
+    {
+      "alternatives": [
+        {
+          "confidence": 1.0,
+          "content": "mais",
+          "language": "fr",
+          "speaker": "UU"
+        }
+      ],
+      "end_time": 25.48,
+      "start_time": 25.16,
+      "type": "word"
+    },
+    {
+      "alternatives": [
+        {
+          "confidence": 1.0,
+          "content": "souvent",
+          "language": "fr",
+          "speaker": "UU"
+        }
+      ],
+      "end_time": 25.84,
+      "start_time": 25.48,
+      "type": "word"
+    },
+    {
+      "alternatives": [
+        {
+          "confidence": 1.0,
+          "content": "avec",
+          "language": "fr",
+          "speaker": "UU"
+        }
+      ],
+      "end_time": 26.2,
+      "start_time": 25.84,
+      "type": "word"
+    },
+    {
+      "alternatives": [
+        {
+          "confidence": 1.0,
+          "content": "une",
+          "language": "fr",
+          "speaker": "UU"
+        }
+      ],
+      "end_time": 26.4,
+      "start_time": 26.2,
+      "type": "word"
+    },
+    {
+      "alternatives": [
+        {
+          "confidence": 1.0,
+          "content": "belle",
+          "language": "fr",
+          "speaker": "UU"
+        }
+      ],
+      "end_time": 26.68,
+      "start_time": 26.4,
+      "type": "word"
+    },
+    {
+      "alternatives": [
+        {
+          "confidence": 1.0,
+          "content": "qualité",
+          "language": "fr",
+          "speaker": "UU"
+        }
+      ],
+      "end_time": 27.16,
+      "start_time": 26.68,
+      "type": "word"
+    },
+    {
+      "alternatives": [
+        {
+          "confidence": 1.0,
+          "content": "de",
+          "language": "fr",
+          "speaker": "UU"
+        }
+      ],
+      "end_time": 27.28,
+      "start_time": 27.16,
+      "type": "word"
+    },
+    {
+      "alternatives": [
+        {
+          "confidence": 0.98,
+          "content": "sons",
+          "language": "fr",
+          "speaker": "UU"
+        }
+      ],
+      "end_time": 27.72,
+      "start_time": 27.32,
+      "type": "word"
+    },
+    {
+      "alternatives": [
+        {
+          "confidence": 1.0,
+          "content": "et",
+          "language": "fr",
+          "speaker": "UU"
+        }
+      ],
+      "end_time": 28.0,
+      "start_time": 27.8,
+      "type": "word"
+    },
+    {
+      "alternatives": [
+        {
+          "confidence": 1.0,
+          "content": "parfois",
+          "language": "fr",
+          "speaker": "UU"
+        }
+      ],
+      "end_time": 28.4,
+      "start_time": 28.0,
+      "type": "word"
+    },
+    {
+      "alternatives": [
+        {
+          "confidence": 1.0,
+          "content": "même",
+          "language": "fr",
+          "speaker": "UU"
+        }
+      ],
+      "end_time": 28.8,
+      "start_time": 28.4,
+      "type": "word"
+    },
+    {
+      "alternatives": [
+        {
+          "confidence": 1.0,
+          "content": "plusieurs",
+          "language": "fr",
+          "speaker": "UU"
+        }
+      ],
+      "end_time": 29.36,
+      "start_time": 28.8,
+      "type": "word"
+    },
+    {
+      "alternatives": [
+        {
+          "confidence": 1.0,
+          "content": "voix",
+          "language": "fr",
+          "speaker": "UU"
+        }
+      ],
+      "end_time": 29.72,
+      "start_time": 29.36,
+      "type": "word"
+    },
+    {
+      "alternatives": [
+        {
+          "confidence": 1.0,
+          "content": ".",
+          "language": "fr",
+          "speaker": "UU"
+        }
+      ],
+      "attaches_to": "previous",
+      "end_time": 29.72,
+      "is_eos": true,
+      "start_time": 29.72,
+      "type": "punctuation"
+    }
+  ]
+}
