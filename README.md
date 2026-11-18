@@ -67,3 +67,57 @@ En cas d'annulation (`Thread.interrupt()`), il lève une `TranscriptionException
 ```
 SpeechmaticsManualCheck <fichier-audio> [langue]
 ```
+
+## Prérequis et configuration
+
+- **JDK Java 21** pour compiler et exécuter le projet. Vérifier avec `java -version` et `javac -version`.
+- **Apache Maven** accessible dans le `PATH`. Vérifier avec `mvn -version` que Maven utilise le JDK 21.
+- **FFmpeg** pour extraire et découper l’audio. Placer `ffmpeg` dans le `PATH` pour la suite complète de tests et vérifier avec `ffmpeg -version`. Pour l’extracteur, le code accepte aussi la propriété Java `ffmpeg.path` ou la variable d’environnement `FFMPEG_PATH`, dans cet ordre de priorité avant le `PATH`.
+
+Pour utiliser Speechmatics, fournir la clé au constructeur de `SpeechmaticsEngine`. La section précédente montre comment la lire depuis `SM_KEY`. Pour utiliser Whisper en local avec `WhisperLocalEngine.fromEnv()`, définir `WHISPER_CLI` avec le chemin de l’exécutable whisper.cpp et `WHISPER_MODEL` avec le chemin du fichier modèle. La démonstration `WhisperDemo` lit le chemin de son fichier audio depuis `WHISPER_AUDIO`.
+
+## Export TXT et SRT
+
+Les deux moteurs fournissent une `List<Segment>`. Chaque `Segment` contient le texte ainsi que `startMs` et `endMs`, exprimés en millisecondes depuis le début du média à exporter. Les exporteurs traitent la liste dans l’ordre fourni.
+
+| Classe | Rôle |
+|---|---|
+| `SubtitleExporter` | Interface commune qui reçoit la liste des segments et un `Path` de destination. |
+| `TxtExporter` | Écrit le texte en UTF‑8 et ajoute un saut de ligne après chaque segment. Les accents, espaces et sauts de ligne présents dans le texte sont conservés. |
+| `SrtExporter` | Écrit en UTF‑8 un bloc par segment, numéroté à partir de 1. Chaque bloc contient une plage horaire au format `HH:mm:ss,SSS --> HH:mm:ss,SSS` et les blocs sont séparés par une ligne vide. Par exemple, 62 345 ms deviennent `00:01:02,345`. |
+
+```java
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.List;
+import ma.ensa.transcripteur.export.SrtExporter;
+import ma.ensa.transcripteur.export.TxtExporter;
+import ma.ensa.transcripteur.model.Segment;
+
+class ExempleExport {
+    public static void main(String[] args) throws IOException {
+        List<Segment> segments = List.of(
+                new Segment(0, 1_250, "Bonjour."),
+                new Segment(1_250, 2_500, "Voici la transcription."));
+
+        new TxtExporter().export(segments, Path.of("transcription.txt"));
+        new SrtExporter().export(segments, Path.of("transcription.srt"));
+    }
+}
+```
+
+Les exporteurs valident les entrées avant l’écriture. La liste, la destination, les segments et leurs textes doivent être renseignés. Les horodatages doivent être positifs ou nuls, et la fin doit être supérieure ou égale au début. Une liste vide produit un fichier vide. Un fichier de destination existant est remplacé. Une erreur d’écriture, par exemple un dossier parent absent, remonte sous forme d’`IOException` et peut être signalée par l’appelant.
+
+### Intégration dans un futur contrôleur JavaFX
+
+Le contrôleur peut récupérer la liste finale du moteur et utiliser un `FileChooser` pour obtenir la destination et choisir l’implémentation de `SubtitleExporter`. Si l’utilisateur annule, le contrôleur termine l’action. Après confirmation du chemin, il peut appeler `export(segments, destination)` dans une `Task<Void>` pour garder l’interface réactive et afficher un message si la tâche échoue avec une `IOException`. Les exporteurs utilisent uniquement l’API Java standard et le modèle `Segment`. Leur appel ne demande aucune modification des moteurs.
+
+## Lancer les tests du projet
+
+Depuis le dossier qui contient `pom.xml`, exécuter :
+
+```shell
+mvn clean test
+```
+
+Cette commande nettoie les fichiers générés par la compilation précédente, recompile le projet et exécute la suite JUnit 5. Les tests audio utilisent FFmpeg. Les tests automatisés des moteurs utilisent des données de test et un serveur HTTP local pour Speechmatics. Ils ne nécessitent aucune clé Speechmatics ni installation de Whisper. Les rapports sont disponibles dans `target/surefire-reports/`.
