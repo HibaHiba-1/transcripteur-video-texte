@@ -12,7 +12,7 @@ public class MainApp extends Application {
 
     @Override
     public void start(Stage stage) {
-    	Tab transcription = new Tab("Transcription", new TranscriptionView(new FakeTranscriptionRunner()));
+    	Tab transcription = new Tab("Transcription", new TranscriptionView(PipelineRunner.createDefault()) );
         Tab recherche = new Tab("Recherche", new Label("À venir"));
         Tab historique = new Tab("Historique", new Label("À venir"));
 
