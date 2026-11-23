@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressBar?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox prefHeight="640.0" prefWidth="960.0" spacing="14.0" styleClass="root-pane" stylesheets="@transcription.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ma.ensa.transcripteur.ui.TranscriptionController">
+   <padding>
+      <Insets bottom="20.0" left="24.0" right="24.0" top="20.0" />
+   </padding>
+   <children>
+      <VBox spacing="2.0">
+         <children>
+            <Label styleClass="title" text="Transcripteur Vidéo → Texte" />
+            <Label styleClass="subtitle" text="Colle un lien YouTube ou choisis un fichier, puis lance la transcription." />
+         </children>
+      </VBox>
+      <HBox spacing="10.0">
+         <children>
+            <TextField fx:id="sourceField" promptText="Lien YouTube ou chemin d'un fichier vidéo" styleClass="source-field" HBox.hgrow="ALWAYS" />
+            <Button fx:id="browseButton" onAction="#chooseFile" styleClass="secondary-button" text="Choisir un fichier…" />
+            <ComboBox fx:id="langBox" prefHeight="38.0" prefWidth="80.0" styleClass="lang-box" />
+            <Button fx:id="transcribeButton" onAction="#startTranscription" styleClass="primary-button" text="Transcrire" />
+         </children>
+      </HBox>
+      <ProgressBar fx:id="progressBar" maxWidth="1.7976931348623157E308" prefHeight="10.0" progress="0.0" />
+      <Label fx:id="statusLabel" styleClass="status-label" text="Prêt" />
+      <TableView fx:id="table" VBox.vgrow="ALWAYS">
+         <columns>
+            <TableColumn fx:id="startCol" prefWidth="120.0" text="Début" />
+            <TableColumn fx:id="endCol" prefWidth="120.0" text="Fin" />
+            <TableColumn fx:id="textCol" prefWidth="640.0" text="Texte" />
+         </columns>
+      </TableView>
+   </children>
+</VBox>
