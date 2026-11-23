@@ -121,3 +121,26 @@ mvn clean test
 ```
 
 Cette commande nettoie les fichiers générés par la compilation précédente, recompile le projet et exécute la suite JUnit 5. Les tests audio utilisent FFmpeg. Les tests automatisés des moteurs utilisent des données de test et un serveur HTTP local pour Speechmatics. Ils ne nécessitent aucune clé Speechmatics ni installation de Whisper. Les rapports sont disponibles dans `target/surefire-reports/`.
+## Interface (JavaFX)
+
+Fenêtre à trois onglets : Transcription, Recherche, Historique. L'écran Transcription est décrit en FXML (`TranscriptionView.fxml`, modifiable avec Gluon Scene Builder) et stylé par `transcription.css`.
+
+### Onglet Transcription
+1. Coller un lien YouTube ou choisir un fichier (vidéo : mp4, mkv, avi, mov, webm, m4v ; audio : wav, mp3, m4a, aac, flac, ogg).
+2. Choisir la langue (fr, en, ar), puis cliquer sur **Transcrire**.
+3. La barre de progression suit les étapes (téléchargement, extraction audio, transcription). Le texte horodaté s'affiche dans le tableau.
+
+Le travail tourne en arrière-plan : la fenêtre ne se fige pas. En cas d'erreur (lien invalide, fichier introuvable, moteur absent), un message s'affiche.
+
+### Lancer l'application
+Lancer la classe `ma.ensa.transcripteur.ui.Launcher` (Eclipse : clic droit, Run As, Java Application).
+
+### Prérequis
+- `ffmpeg` et `yt-dlp` dans le PATH.
+- Variables d'environnement :
+  - `WHISPER_CLI` : chemin de `whisper-cli.exe` ; `WHISPER_MODEL` : chemin du modèle `.bin` (voir `WHISPER.md`).
+  - `SM_KEY` (facultative) : clé API Speechmatics. Avec `SM_KEY` et Whisper, Speechmatics est essayé en premier et Whisper sert de secours. Sans `SM_KEY`, Whisper transcrit seul.
+- Ne jamais écrire la clé dans un fichier du dépôt.
+
+### Données
+Les transcriptions sont enregistrées dans `~/.transcripteur/transcripteur.db` (SQLite, hors du dépôt).
