@@ -6,13 +6,15 @@ import javafx.scene.control.Label;
 import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
 import javafx.stage.Stage;
-
+import ma.ensa.transcripteur.repository.TranscriptRepository;
+import ma.ensa.transcripteur.repository.TranscriptRepository;
 /** Fenêtre principale : trois onglets. */
 public class MainApp extends Application {
 
     @Override
     public void start(Stage stage) {
-    	Tab transcription = new Tab("Transcription", new TranscriptionView(PipelineRunner.createDefault()) );
+    	TranscriptRepository repository = AppDatabase.openRepository();
+    	Tab transcription = new Tab("Transcription", new TranscriptionView(PipelineRunner.createDefault(repository)));
         Tab recherche = new Tab("Recherche", new Label("À venir"));
         Tab historique = new Tab("Historique", new Label("À venir"));
 
