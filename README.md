@@ -129,6 +129,7 @@ Fenêtre à trois onglets : Transcription, Recherche, Historique. L'écran Trans
 1. Coller un lien YouTube ou choisir un fichier (vidéo : mp4, mkv, avi, mov, webm, m4v ; audio : wav, mp3, m4a, aac, flac, ogg).
 2. Choisir la langue (fr, en, ar), puis cliquer sur **Transcrire**.
 3. La barre de progression suit les étapes (téléchargement, extraction audio, transcription). Le texte horodaté s'affiche dans le tableau.
+4. Une fois la transcription terminée, les boutons **Exporter SRT** (sous-titres horodatés) et **Exporter TXT** (texte brut) enregistrent le résultat dans le fichier de ton choix.
 
 Le travail tourne en arrière-plan : la fenêtre ne se fige pas. En cas d'erreur (lien invalide, fichier introuvable, moteur absent), un message s'affiche.
 
