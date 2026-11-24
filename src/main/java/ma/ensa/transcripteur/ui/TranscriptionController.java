@@ -13,11 +13,16 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.stage.FileChooser;
+import ma.ensa.transcripteur.export.SrtExporter;
+import ma.ensa.transcripteur.export.SubtitleExporter;
+import ma.ensa.transcripteur.export.TxtExporter;
 import ma.ensa.transcripteur.model.JobStatus;
 import ma.ensa.transcripteur.model.Segment;
 
 import java.io.File;
+import java.nio.file.Path;
 import java.util.List;
+import java.util.Locale;
 
 /** Contrôleur de TranscriptionView.fxml : onglet Transcription. */
 public class TranscriptionController {
@@ -34,6 +39,8 @@ public class TranscriptionController {
     @FXML private TableColumn<Segment, String> startCol;
     @FXML private TableColumn<Segment, String> endCol;
     @FXML private TableColumn<Segment, String> textCol;
+    @FXML private Button exportSrtButton;
+    @FXML private Button exportTxtButton;
 
     public TranscriptionController(TranscriptionRunner runner) {
         this.runner = runner;
@@ -50,6 +57,8 @@ public class TranscriptionController {
         textCol.prefWidthProperty().bind(table.widthProperty()
                 .subtract(startCol.widthProperty()).subtract(endCol.widthProperty()).subtract(24));
         table.setPlaceholder(new Label("Aucune transcription pour le moment"));
+
+        setExportEnabled(false);
     }
 
     @FXML
@@ -84,6 +93,7 @@ public class TranscriptionController {
         };
 
         table.getItems().clear();
+        setExportEnabled(false);
         progressBar.progressProperty().bind(task.progressProperty());
         statusLabel.textProperty().bind(task.messageProperty());
         transcribeButton.disableProperty().bind(task.runningProperty());
@@ -94,6 +104,7 @@ public class TranscriptionController {
             table.setItems(FXCollections.observableArrayList(segments));
             progressBar.setProgress(1);
             statusLabel.setText("Terminé : " + segments.size() + " segments");
+            setExportEnabled(!segments.isEmpty());
         });
         task.setOnFailed(e -> {
             unbindAll();
@@ -106,6 +117,66 @@ public class TranscriptionController {
         Thread thread = new Thread(task, "transcription");
         thread.setDaemon(true);
         thread.start();
+    }
+
+    @FXML
+    private void exportSrt() {
+        export(new SrtExporter(), "srt", "Sous-titres SRT");
+    }
+
+    @FXML
+    private void exportTxt() {
+        export(new TxtExporter(), "txt", "Texte brut");
+    }
+
+    /** Enregistre ce que le tableau affiche, dans un fichier choisi par l'utilisateur. */
+    private void export(SubtitleExporter exporter, String extension, String description) {
+        List<Segment> segments = List.copyOf(table.getItems());
+        if (segments.isEmpty()) {
+            showError("Aucune transcription à exporter.");
+            return;
+        }
+
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle("Enregistrer la transcription");
+        chooser.setInitialFileName("transcription." + extension);
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(description, "*." + extension));
+        File file = chooser.showSaveDialog(exportSrtButton.getScene().getWindow());
+        if (file == null) {
+            return; // l'utilisateur a annulé
+        }
+        Path destination = withExtension(file.toPath(), extension);
+
+        Task<Void> task = new Task<Void>() {
+            @Override
+            protected Void call() throws Exception {
+                exporter.export(segments, destination);
+                return null;
+            }
+        };
+        task.setOnSucceeded(e -> statusLabel.setText("Exporté : " + destination));
+        task.setOnFailed(e -> {
+            Throwable error = task.getException();
+            showError("Échec de l'export : " + (error.getMessage() != null ? error.getMessage() : error.toString()));
+        });
+
+        Thread thread = new Thread(task, "export");
+        thread.setDaemon(true);
+        thread.start();
+    }
+
+    /** Ajoute l'extension si l'utilisateur ne l'a pas tapée. */
+    private static Path withExtension(Path path, String extension) {
+        String name = path.getFileName().toString();
+        if (name.toLowerCase(Locale.ROOT).endsWith("." + extension)) {
+            return path;
+        }
+        return path.resolveSibling(name + "." + extension);
+    }
+
+    private void setExportEnabled(boolean enabled) {
+        exportSrtButton.setDisable(!enabled);
+        exportTxtButton.setDisable(!enabled);
     }
 
     private void unbindAll() {

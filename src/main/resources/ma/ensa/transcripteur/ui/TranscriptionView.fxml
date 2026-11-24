@@ -38,6 +38,12 @@
             <TableColumn fx:id="endCol" prefWidth="120.0" text="Fin" />
             <TableColumn fx:id="textCol" prefWidth="640.0" text="Texte" />
          </columns>
-      </TableView>
+            </TableView>
+      <HBox alignment="CENTER_RIGHT" spacing="10.0">
+         <children>
+            <Button fx:id="exportSrtButton" onAction="#exportSrt" styleClass="secondary-button" text="Exporter SRT" />
+            <Button fx:id="exportTxtButton" onAction="#exportTxt" styleClass="secondary-button" text="Exporter TXT" />
+         </children>
+      </HBox>
    </children>
 </VBox>
