@@ -4,6 +4,7 @@ package ma.ensa.transcripteur.importer;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -36,6 +37,7 @@ public class YtDlpImporter implements MediaImporter {
         command.add("yt-dlp");
         command.add("--no-playlist");
         command.add("--no-progress");
+        command.add("--restrict-filenames");
         command.add("--no-warnings");
         command.add("--print");
         command.add("after_move:filepath");
@@ -46,14 +48,15 @@ public class YtDlpImporter implements MediaImporter {
         // 4. Execute the external process
         ProcessBuilder builder = new ProcessBuilder(command);
         builder.redirectErrorStream(true);
-
+        builder.environment().put("PYTHONIOENCODING", "utf-8");
+        builder.environment().put("PYTHONUTF8", "1");
         Process process = builder.start();
 
         List<String> output = new ArrayList<>();
 
         // 5. Read process output
         try (BufferedReader reader = new BufferedReader(
-                new InputStreamReader(process.getInputStream()))) {
+                new InputStreamReader(process.getInputStream(), StandardCharsets.UTF_8))) {
 
             String line;
 
