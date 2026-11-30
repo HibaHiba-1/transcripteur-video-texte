@@ -1,5 +1,6 @@
 package ma.ensa.transcripteur.repository;
 
+import ma.ensa.transcripteur.model.HistoryEntry;
 import ma.ensa.transcripteur.model.Media;
 import ma.ensa.transcripteur.model.SearchHit;
 import ma.ensa.transcripteur.model.Segment;
@@ -21,4 +22,10 @@ public interface TranscriptRepository {
 
     /** Retourne tous les segments d'une transcription, dans l'ordre chronologique. */
     List<Segment> findSegments(long transcriptId);
+
+    /** Retourne toutes les transcriptions (une par ligne) triées par date décroissante. */
+    List<HistoryEntry> findAllTranscripts();
+
+    /** Supprime définitivement une transcription et ses segments. */
+    void deleteTranscript(long transcriptId);
 }

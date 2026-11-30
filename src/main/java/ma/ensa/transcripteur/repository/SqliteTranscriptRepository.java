@@ -1,5 +1,6 @@
 package ma.ensa.transcripteur.repository;
 
+import ma.ensa.transcripteur.model.HistoryEntry;
 import ma.ensa.transcripteur.model.Media;
 import ma.ensa.transcripteur.model.SearchHit;
 import ma.ensa.transcripteur.model.Segment;
@@ -201,6 +202,81 @@ public class SqliteTranscriptRepository implements TranscriptRepository {
             }
         }
         return sb.toString().trim();
+    }
+
+    @Override
+    public List<HistoryEntry> findAllTranscripts() {
+        String sql = """
+            SELECT t.id AS transcript_id,
+                   m.id AS media_id,
+                   COALESCE(NULLIF(m.source_url, ''), m.path) AS media_source,
+                   m.path AS local_path,
+                   t.language,
+                   t.engine_name,
+                   t.status,
+                   m.imported_at,
+                   m.duration_ms,
+                   COUNT(s.id) AS segment_count
+            FROM transcript t
+            JOIN media m ON m.id = t.media_id
+            LEFT JOIN segment s ON s.transcript_id = t.id
+            GROUP BY t.id
+            ORDER BY t.id DESC
+            """;
+        List<HistoryEntry> entries = new ArrayList<>();
+        try (Connection conn = db.connect();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                entries.add(new HistoryEntry(
+                        rs.getLong("transcript_id"),
+                        rs.getLong("media_id"),
+                        rs.getString("media_source"),
+                        rs.getString("local_path"),
+                        rs.getString("language"),
+                        rs.getString("engine_name"),
+                        rs.getString("status"),
+                        rs.getString("imported_at"),
+                        rs.getLong("duration_ms"),
+                        rs.getInt("segment_count")));
+            }
+            return entries;
+        } catch (SQLException e) {
+            throw new RepositoryException("Échec du chargement de l'historique", e);
+        }
+    }
+
+    @Override
+    public void deleteTranscript(long transcriptId) {
+        try (Connection conn = db.connect()) {
+            conn.setAutoCommit(false);
+            try {
+                // Supprimer l'index FTS des segments de cette transcription
+                try (PreparedStatement ps = conn.prepareStatement(
+                        "DELETE FROM segment_fts WHERE rowid IN (SELECT id FROM segment WHERE transcript_id = ?)")) {
+                    ps.setLong(1, transcriptId);
+                    ps.executeUpdate();
+                }
+                // Supprimer les segments
+                try (PreparedStatement ps = conn.prepareStatement(
+                        "DELETE FROM segment WHERE transcript_id = ?")) {
+                    ps.setLong(1, transcriptId);
+                    ps.executeUpdate();
+                }
+                // Supprimer la transcription
+                try (PreparedStatement ps = conn.prepareStatement(
+                        "DELETE FROM transcript WHERE id = ?")) {
+                    ps.setLong(1, transcriptId);
+                    ps.executeUpdate();
+                }
+                conn.commit();
+            } catch (SQLException e) {
+                conn.rollback();
+                throw e;
+            }
+        } catch (SQLException e) {
+            throw new RepositoryException("Échec de la suppression de la transcription " + transcriptId, e);
+        }
     }
 
     // Lit l'id que la base vient de créer pour la dernière ligne insérée.

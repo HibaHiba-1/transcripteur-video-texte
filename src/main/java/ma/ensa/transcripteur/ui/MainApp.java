@@ -24,7 +24,7 @@ public class MainApp extends Application {
                 loadTranscription(PipelineRunner.createDefault(repository)));
 
         Tab recherche = new Tab("Recherche", loadSearch(repository));
-        Tab historique = new Tab("Historique", new Label("À venir"));
+        Tab historique = new Tab("Historique", loadHistory(repository));
 
         TabPane tabs = new TabPane(transcription, recherche, historique);
         tabs.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
@@ -53,6 +53,17 @@ public class MainApp extends Application {
             return loader.load();
         } catch (IOException e) {
             throw new IllegalStateException("Impossible de charger SearchView.fxml", e);
+        }
+    }
+
+    private static Parent loadHistory(TranscriptRepository repository) {
+        try {
+            FXMLLoader loader =
+                    new FXMLLoader(MainApp.class.getResource("HistoryView.fxml"));
+            loader.setControllerFactory(type -> new HistoryController(repository));
+            return loader.load();
+        } catch (IOException e) {
+            throw new IllegalStateException("Impossible de charger HistoryView.fxml", e);
         }
     }
 }
