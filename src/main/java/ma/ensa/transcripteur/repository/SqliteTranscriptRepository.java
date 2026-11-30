@@ -88,65 +88,116 @@ public class SqliteTranscriptRepository implements TranscriptRepository {
     }
 
     @Override
-public List<SearchHit> search(String query) {
-    if (query == null || query.isBlank()) {
-        return List.of();
-    }
-
-    String sql = """
-        WITH latest_transcripts AS (
-            SELECT t.id AS transcript_id,
-                   ROW_NUMBER() OVER (
-                       PARTITION BY COALESCE(NULLIF(m.source_url, ''), m.path),
-                                    t.language
-                       ORDER BY t.id DESC
-                   ) AS version_rank
-            FROM transcript t
-            JOIN media m ON m.id = t.media_id
-        )
-        SELECT COALESCE(NULLIF(m.source_url, ''), m.path) AS media_source,
-               s.start_ms,
-               s.end_ms,
-               s.text
-        FROM segment_fts
-        JOIN segment s ON s.id = segment_fts.rowid
-        JOIN transcript t ON t.id = s.transcript_id
-        JOIN media m ON m.id = t.media_id
-        JOIN latest_transcripts latest
-          ON latest.transcript_id = t.id
-         AND latest.version_rank = 1
-        WHERE segment_fts MATCH ?
-        ORDER BY media_source, s.start_ms
-        """;
-
-    List<SearchHit> hits = new ArrayList<>();
-
-    try (Connection conn = db.connect();
-         PreparedStatement ps = conn.prepareStatement(sql)) {
-        ps.setString(1, versRequeteFts(query));
-
-        try (ResultSet rs = ps.executeQuery()) {
-            while (rs.next()) {
-                hits.add(new SearchHit(
-                        rs.getString("media_source"),
-                        rs.getLong("start_ms"),
-                        rs.getLong("end_ms"),
-                        rs.getString("text")));
-            }
+    public List<SearchHit> search(String query, String language, boolean sortByRelevance) {
+        if (query == null || query.isBlank()) {
+            return List.of();
         }
 
-        return hits;
-    } catch (SQLException e) {
-        throw new RepositoryException("Échec de la recherche : " + query, e);
-    }
-}
+        boolean hasLanguageFilter = language != null && !language.isBlank();
+        String orderClause = sortByRelevance
+                ? "ORDER BY bm25(segment_fts) ASC, s.start_ms ASC"
+                : "ORDER BY media_source, s.start_ms";
 
-    /* Met chaque mot entre guillemets pour que FTS5 ne le prenne pas pour une syntaxe spéciale. */
+        String sql = """
+            WITH latest_transcripts AS (
+                SELECT t.id AS transcript_id,
+                       ROW_NUMBER() OVER (
+                           PARTITION BY COALESCE(NULLIF(m.source_url, ''), m.path),
+                                        t.language
+                           ORDER BY t.id DESC
+                       ) AS version_rank
+                FROM transcript t
+                JOIN media m ON m.id = t.media_id
+            )
+            SELECT t.id AS transcript_id,
+                   s.id AS segment_id,
+                   COALESCE(NULLIF(m.source_url, ''), m.path) AS media_source,
+                   m.source_url,
+                   m.path AS local_path,
+                   t.language,
+                   s.start_ms,
+                   s.end_ms,
+                   s.text
+            FROM segment_fts
+            JOIN segment s ON s.id = segment_fts.rowid
+            JOIN transcript t ON t.id = s.transcript_id
+            JOIN media m ON m.id = t.media_id
+            JOIN latest_transcripts latest
+              ON latest.transcript_id = t.id
+             AND latest.version_rank = 1
+            WHERE segment_fts MATCH ?
+            """
+                + (hasLanguageFilter ? "  AND t.language = ?\n" : "")
+                + orderClause;
+
+        List<SearchHit> hits = new ArrayList<>();
+
+        try (Connection conn = db.connect();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, versRequeteFts(query));
+            if (hasLanguageFilter) {
+                ps.setString(2, language.trim());
+            }
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    hits.add(new SearchHit(
+                            rs.getLong("transcript_id"),
+                            rs.getLong("segment_id"),
+                            rs.getString("media_source"),
+                            rs.getString("source_url"),
+                            rs.getString("local_path"),
+                            rs.getString("language"),
+                            rs.getLong("start_ms"),
+                            rs.getLong("end_ms"),
+                            rs.getString("text")));
+                }
+            }
+
+            return hits;
+        } catch (SQLException e) {
+            throw new RepositoryException("Échec de la recherche : " + query, e);
+        }
+    }
+
+    @Override
+    public List<Segment> findSegments(long transcriptId) {
+        String sql = """
+            SELECT start_ms, end_ms, text
+            FROM segment
+            WHERE transcript_id = ?
+            ORDER BY start_ms, id
+            """;
+
+        List<Segment> segments = new ArrayList<>();
+        try (Connection conn = db.connect();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setLong(1, transcriptId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    segments.add(new Segment(
+                            rs.getLong("start_ms"),
+                            rs.getLong("end_ms"),
+                            rs.getString("text")));
+                }
+            }
+            return segments;
+        } catch (SQLException e) {
+            throw new RepositoryException("Échec du chargement des segments : " + transcriptId, e);
+        }
+    }
+
+    /* Met chaque mot entre guillemets pour neutraliser la syntaxe FTS5 et active le préfixe dès 3 lettres. */
     private String versRequeteFts(String query) {
         StringBuilder sb = new StringBuilder();
         for (String mot : query.trim().split("\\s+")) {
             if (!mot.isEmpty()) {
-                sb.append('"').append(mot.replace("\"", "\"\"")).append("\" ");
+                String escaped = mot.replace("\"", "\"\"");
+                sb.append('"').append(escaped).append('"');
+                if (mot.length() >= 3 && mot.matches("[\\p{L}\\p{N}_-]+")) {
+                    sb.append('*');
+                }
+                sb.append(' ');
             }
         }
         return sb.toString().trim();

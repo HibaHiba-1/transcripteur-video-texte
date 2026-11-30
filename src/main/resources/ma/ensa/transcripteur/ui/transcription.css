@@ -118,3 +118,56 @@
 .table-row-cell .table-cell {
     -fx-text-fill: #1f2d3d;
 }
+
+.context-pane {
+    -fx-background-color: white;
+    -fx-background-radius: 10;
+    -fx-border-color: #dde4ee;
+    -fx-border-radius: 10;
+    -fx-padding: 12;
+}
+
+.search-split-pane {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
+
+.search-split-pane > .split-pane-divider {
+    -fx-background-color: transparent;
+    -fx-padding: 4 0 4 0;
+}
+
+.context-title {
+    -fx-font-weight: bold;
+    -fx-text-fill: #1f3a5f;
+}
+
+.context-scroll {
+    -fx-background-color: #f7f9fc;
+    -fx-background: #f7f9fc;
+    -fx-border-color: #e6ecf4;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+}
+
+.context-flow {
+    -fx-padding: 8 10 8 10;
+}
+
+.search-highlight {
+    -fx-fill: #b45309;
+    -fx-font-weight: bold;
+}
+
+.search-normal-text {
+    -fx-fill: #1f2d3d;
+}
+
+.context-active-segment {
+    -fx-fill: #1f3a5f;
+    -fx-font-weight: bold;
+}
+
+.context-neighbor-segment {
+    -fx-fill: #5b6b80;
+}
