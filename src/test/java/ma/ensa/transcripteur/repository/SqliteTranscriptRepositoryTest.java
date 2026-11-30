@@ -40,7 +40,11 @@ class SqliteTranscriptRepositoryTest {
         List<SearchHit> hits = repo.search("livre");
 
         assertThat(hits).containsExactly(
-                new SearchHit(transcriptId, 0, 5000, "Un livre audio, c'est un livre qu'on écoute."));
+        new SearchHit(
+                "https://exemple",
+                0,
+                5000,
+                "Un livre audio, c'est un livre qu'on écoute."));
     }
 
     @Test
@@ -71,4 +75,19 @@ class SqliteTranscriptRepositoryTest {
                 List.of(new Segment(0, 1000, "Bonjour."))))
                 .isInstanceOf(RepositoryException.class);
     }
+
+    @Test
+    void rechercheUtiliseLaDerniereTranscriptionDuMemeMediaEtDeMemeLangue() {
+        long mediaId = repo.saveMedia(
+            new Media(0, "https://exemple", "video-v2.mp4", 30000, "2026-11-22"));
+
+        repo.save(
+            new Transcript(0, mediaId, "fr", "whisper", JobStatus.TERMINE),
+            List.of(new Segment(250, 1100, "Une voiture rouge.")));
+
+        assertThat(repo.search("livre")).isEmpty();
+
+        assertThat(repo.search("voiture")).containsExactly(
+            new SearchHit("https://exemple", 250, 1100, "Une voiture rouge."));
+}
 }

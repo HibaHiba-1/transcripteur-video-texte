@@ -88,35 +88,58 @@ public class SqliteTranscriptRepository implements TranscriptRepository {
     }
 
     @Override
-    public List<SearchHit> search(String query) {
-        if (query == null || query.isBlank()) {
-            return List.of();
-        }
-        String sql = """
-            SELECT s.transcript_id, s.start_ms, s.end_ms, s.text
-            FROM segment_fts
-            JOIN segment s ON s.id = segment_fts.rowid
-            WHERE segment_fts MATCH ?
-            ORDER BY s.transcript_id, s.start_ms
-            """;
-        List<SearchHit> hits = new ArrayList<>();
-        try (Connection conn = db.connect();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, versRequeteFts(query));
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    hits.add(new SearchHit(
-                            rs.getLong("transcript_id"),
-                            rs.getLong("start_ms"),
-                            rs.getLong("end_ms"),
-                            rs.getString("text")));
-                }
-            }
-            return hits;
-        } catch (SQLException e) {
-            throw new RepositoryException("Échec de la recherche : " + query, e);
-        }
+public List<SearchHit> search(String query) {
+    if (query == null || query.isBlank()) {
+        return List.of();
     }
+
+    String sql = """
+        WITH latest_transcripts AS (
+            SELECT t.id AS transcript_id,
+                   ROW_NUMBER() OVER (
+                       PARTITION BY COALESCE(NULLIF(m.source_url, ''), m.path),
+                                    t.language
+                       ORDER BY t.id DESC
+                   ) AS version_rank
+            FROM transcript t
+            JOIN media m ON m.id = t.media_id
+        )
+        SELECT COALESCE(NULLIF(m.source_url, ''), m.path) AS media_source,
+               s.start_ms,
+               s.end_ms,
+               s.text
+        FROM segment_fts
+        JOIN segment s ON s.id = segment_fts.rowid
+        JOIN transcript t ON t.id = s.transcript_id
+        JOIN media m ON m.id = t.media_id
+        JOIN latest_transcripts latest
+          ON latest.transcript_id = t.id
+         AND latest.version_rank = 1
+        WHERE segment_fts MATCH ?
+        ORDER BY media_source, s.start_ms
+        """;
+
+    List<SearchHit> hits = new ArrayList<>();
+
+    try (Connection conn = db.connect();
+         PreparedStatement ps = conn.prepareStatement(sql)) {
+        ps.setString(1, versRequeteFts(query));
+
+        try (ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                hits.add(new SearchHit(
+                        rs.getString("media_source"),
+                        rs.getLong("start_ms"),
+                        rs.getLong("end_ms"),
+                        rs.getString("text")));
+            }
+        }
+
+        return hits;
+    } catch (SQLException e) {
+        throw new RepositoryException("Échec de la recherche : " + query, e);
+    }
+}
 
     /* Met chaque mot entre guillemets pour que FTS5 ne le prenne pas pour une syntaxe spéciale. */
     private String versRequeteFts(String query) {
