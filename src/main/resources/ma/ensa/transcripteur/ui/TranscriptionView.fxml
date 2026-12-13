@@ -45,5 +45,6 @@
             <Button fx:id="exportTxtButton" onAction="#exportTxt" styleClass="secondary-button" text="Exporter TXT" />
          </children>
       </HBox>
+      <Label fx:id="exportStatusLabel" styleClass="status-label" wrapText="true" />
    </children>
 </VBox>
