@@ -1,4 +1,27 @@
 # transcripteur-video-Text
+
+## Prérequis et lancement
+
+- **JDK Java 21** et **Apache Maven**. Vérifier avec `mvn -version` que Maven utilise Java 21.
+- **FFmpeg** dans le `PATH` pour l’extraction audio et la suite complète de tests. Vérifier avec `ffmpeg -version`. L’extracteur accepte aussi la propriété Java `ffmpeg.path` ou la variable `FFMPEG_PATH`, dans cet ordre de priorité avant le `PATH`.
+- **yt-dlp** dans le `PATH` pour les liens YouTube. Vérifier avec `yt-dlp --version`.
+- **Au moins un moteur de transcription configuré** pour transcrire un média.
+
+| Moteur | Configuration |
+|---|---|
+| Speechmatics | Une connexion Internet et une clé API EU1, fournie via la variable `SM_KEY`. |
+| Whisper local | Un exécutable whisper.cpp indiqué par `WHISPER_CLI` et un fichier modèle indiqué par `WHISPER_MODEL`. Voir [WHISPER.md](WHISPER.md) pour l’installation et l’essai manuel. |
+
+Si un seul moteur est configuré, l’application utilise celui-ci. Si les deux sont configurés, elle essaie Speechmatics en premier et bascule sur Whisper en cas d’échec de transcription.
+
+Depuis le dossier qui contient `pom.xml`, lancer l’application avec la commande suivante, vérifiée sous Windows.
+
+```shell
+mvn javafx:run
+```
+
+Depuis un IDE configuré pour le projet Maven, le point d’entrée est `ma.ensa.transcripteur.ui.Launcher`.
+
 ## Moteur Speechmatics (transcription par API)
 
 Le moteur principal du projet envoie l'audio à l'API Speechmatics et renvoie des phrases horodatées.
@@ -15,23 +38,19 @@ Il implémente l'interface commune `TranscriptionEngine`, la même que celle du 
 
 ### Obtenir une clé API
 
-1. Créer un compte gratuit sur le portail Speechmatics (`portal.speechmatics.com`).
+1. Créer un compte sur le portail Speechmatics (`portal.speechmatics.com`).
 2. Vérifier que la région affichée en haut à gauche est **EU1** (le client utilise l'adresse `eu1.asr.api.speechmatics.com`).
 3. Menu **API Keys** : créer une clé (par exemple `projet-java`) et la copier tout de suite, elle n'est affichée qu'une fois.
-4. Le compte gratuit donne 100 crédits. Un crédit vaut 1 dollar et la transcription coûte une fraction de crédit par heure d'audio : c'est largement suffisant pour le projet. Quand les crédits sont épuisés, le service s'arrête (ne pas ajouter de carte bancaire).
 
 **Chaque membre crée sa propre clé. La clé ne doit jamais être écrite dans un fichier du dépôt, ni envoyée dans le groupe.**
 
 ### Fournir la clé au programme
 
-Le moteur reçoit la clé dans son constructeur. En attendant le fichier de configuration du projet, on la lit dans la variable d'environnement `SM_KEY` :
+L’application lit la variable d’environnement `SM_KEY` et transmet la clé au constructeur de `SpeechmaticsEngine`. Définir la variable dans le terminal qui lance Maven.
 
 ```powershell
 # Windows, pour la fenêtre PowerShell en cours seulement
 $env:SM_KEY = "COLLER_LA_CLE_ICI"
-
-# Windows, de façon permanente (fermer puis rouvrir IntelliJ et les terminaux ensuite)
-setx SM_KEY "COLLER_LA_CLE_ICI"
 ```
 
 ```bash
@@ -68,15 +87,9 @@ En cas d'annulation (`Thread.interrupt()`), il lève une `TranscriptionException
 SpeechmaticsManualCheck <fichier-audio> [langue]
 ```
 
-## Prérequis et configuration
-
-- **JDK Java 21** pour compiler et exécuter le projet. Vérifier avec `java -version` et `javac -version`.
-- **Apache Maven** accessible dans le `PATH`. Vérifier avec `mvn -version` que Maven utilise le JDK 21.
-- **FFmpeg** pour extraire et découper l’audio. Placer `ffmpeg` dans le `PATH` pour la suite complète de tests et vérifier avec `ffmpeg -version`. Pour l’extracteur, le code accepte aussi la propriété Java `ffmpeg.path` ou la variable d’environnement `FFMPEG_PATH`, dans cet ordre de priorité avant le `PATH`.
-
-Pour utiliser Speechmatics, fournir la clé au constructeur de `SpeechmaticsEngine`. La section précédente montre comment la lire depuis `SM_KEY`. Pour utiliser Whisper en local avec `WhisperLocalEngine.fromEnv()`, définir `WHISPER_CLI` avec le chemin de l’exécutable whisper.cpp et `WHISPER_MODEL` avec le chemin du fichier modèle. La démonstration `WhisperDemo` lit le chemin de son fichier audio depuis `WHISPER_AUDIO`.
-
 ## Export TXT et SRT
+
+Dans l’onglet **Transcription**, attendre que le tableau affiche le résultat, puis cliquer sur **Exporter TXT** pour le texte brut ou **Exporter SRT** pour les sous-titres horodatés. Choisir le dossier et le nom du fichier, puis confirmer l’enregistrement. Fermer le dialogue annule l’action. Le contrôleur lance l’écriture en arrière-plan et affiche le chemin du fichier ou un message d’erreur.
 
 Les deux moteurs fournissent une `List<Segment>`. Chaque `Segment` contient le texte ainsi que `startMs` et `endMs`, exprimés en millisecondes depuis le début du média à exporter. Les exporteurs traitent la liste dans l’ordre fourni.
 
@@ -108,9 +121,7 @@ class ExempleExport {
 
 Les exporteurs valident les entrées avant l’écriture. La liste, la destination, les segments et leurs textes doivent être renseignés. Les horodatages doivent être positifs ou nuls, et la fin doit être supérieure ou égale au début. Une liste vide produit un fichier vide. Un fichier de destination existant est remplacé. Une erreur d’écriture, par exemple un dossier parent absent, remonte sous forme d’`IOException` et peut être signalée par l’appelant.
 
-### Intégration dans un futur contrôleur JavaFX
-
-Le contrôleur peut récupérer la liste finale du moteur et utiliser un `FileChooser` pour obtenir la destination et choisir l’implémentation de `SubtitleExporter`. Si l’utilisateur annule, le contrôleur termine l’action. Après confirmation du chemin, il peut appeler `export(segments, destination)` dans une `Task<Void>` pour garder l’interface réactive et afficher un message si la tâche échoue avec une `IOException`. Les exporteurs utilisent uniquement l’API Java standard et le modèle `Segment`. Leur appel ne demande aucune modification des moteurs.
+Le contrôleur JavaFX `TranscriptionController` exporte les segments par ordre chronologique, quel que soit le tri du tableau. Le statut de l’export s’affiche séparément de la progression de la transcription.
 
 ## Lancer les tests du projet
 
@@ -121,27 +132,27 @@ mvn clean test
 ```
 
 Cette commande nettoie les fichiers générés par la compilation précédente, recompile le projet et exécute la suite JUnit 5. Les tests audio utilisent FFmpeg. Les tests automatisés des moteurs utilisent des données de test et un serveur HTTP local pour Speechmatics. Ils ne nécessitent aucune clé Speechmatics ni installation de Whisper. Les rapports sont disponibles dans `target/surefire-reports/`.
+
 ## Interface (JavaFX)
 
 Fenêtre à trois onglets : Transcription, Recherche, Historique. L'écran Transcription est décrit en FXML (`TranscriptionView.fxml`, modifiable avec Gluon Scene Builder) et stylé par `transcription.css`.
 
 ### Onglet Transcription
-1. Coller un lien YouTube ou choisir un fichier (vidéo : mp4, mkv, avi, mov, webm, m4v ; audio : wav, mp3, m4a, aac, flac, ogg).
+1. Coller un lien YouTube ou choisir un fichier local. Le filtre du sélecteur liste les extensions MP4, MKV, MP3, M4A et WAV.
 2. Choisir la langue (fr, en, ar), puis cliquer sur **Transcrire**.
 3. La barre de progression suit les étapes (téléchargement, extraction audio, transcription). Le texte horodaté s'affiche dans le tableau.
-4. Une fois la transcription terminée, les boutons **Exporter SRT** (sous-titres horodatés) et **Exporter TXT** (texte brut) enregistrent le résultat dans le fichier de ton choix.
 
 Le travail tourne en arrière-plan : la fenêtre ne se fige pas. En cas d'erreur (lien invalide, fichier introuvable, moteur absent), un message s'affiche.
 
-### Lancer l'application
-Lancer la classe `ma.ensa.transcripteur.ui.Launcher` (Eclipse : clic droit, Run As, Java Application).
+### Onglets Recherche et Historique
 
-### Prérequis
-- `ffmpeg` et `yt-dlp` dans le PATH.
-- Variables d'environnement :
-  - `WHISPER_CLI` : chemin de `whisper-cli.exe` ; `WHISPER_MODEL` : chemin du modèle `.bin` (voir `WHISPER.md`).
-  - `SM_KEY` (facultative) : clé API Speechmatics. Avec `SM_KEY` et Whisper, Speechmatics est essayé en premier et Whisper sert de secours. Sans `SM_KEY`, Whisper transcrit seul.
-- Ne jamais écrire la clé dans un fichier du dépôt.
+Dans `main`, les deux onglets affichent « À venir ». Le code de leurs écrans est sur les branches `feature/recherche` et `feature/historique-transcriptions`.
 
 ### Données
 Les transcriptions sont enregistrées dans `~/.transcripteur/transcripteur.db` (SQLite, hors du dépôt).
+
+## Limites actuelles
+
+- **Médias longs** — Le pipeline envoie le WAV entier au moteur. Le découpage audio existe comme composant séparé : la transcription par morceaux et le recalage des horodatages restent à raccorder.
+- **JAR** — `mvn package` produit un JAR sans point d’entrée dans le manifeste. Pour ouvrir l’application, utiliser `mvn javafx:run`.
+- **Vérification** — Le démarrage JavaFX et la suite automatisée ont été vérifiés sous Windows. La recette complète avec un média réel, un moteur configuré et un export depuis l’interface reste à effectuer.
