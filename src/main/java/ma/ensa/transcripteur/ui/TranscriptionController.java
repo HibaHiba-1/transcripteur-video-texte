@@ -21,6 +21,7 @@ import ma.ensa.transcripteur.model.Segment;
 
 import java.io.File;
 import java.nio.file.Path;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 
@@ -28,6 +29,7 @@ import java.util.Locale;
 public class TranscriptionController {
 
     private final TranscriptionRunner runner;
+    private List<Segment> exportSegments = List.of();
 
     @FXML private TextField sourceField;
     @FXML private Button browseButton;
@@ -35,6 +37,7 @@ public class TranscriptionController {
     @FXML private Button transcribeButton;
     @FXML private ProgressBar progressBar;
     @FXML private Label statusLabel;
+    @FXML private Label exportStatusLabel;
     @FXML private TableView<Segment> table;
     @FXML private TableColumn<Segment, String> startCol;
     @FXML private TableColumn<Segment, String> endCol;
@@ -92,6 +95,7 @@ public class TranscriptionController {
             }
         };
 
+        exportSegments = List.of();
         table.getItems().clear();
         setExportEnabled(false);
         progressBar.progressProperty().bind(task.progressProperty());
@@ -101,6 +105,9 @@ public class TranscriptionController {
         task.setOnSucceeded(e -> {
             unbindAll();
             List<Segment> segments = task.getValue();
+            exportSegments = segments.stream()
+                    .sorted(Comparator.comparingLong(Segment::startMs))
+                    .toList();
             table.setItems(FXCollections.observableArrayList(segments));
             progressBar.setProgress(1);
             statusLabel.setText("Terminé : " + segments.size() + " segments");
@@ -129,9 +136,9 @@ public class TranscriptionController {
         export(new TxtExporter(), "txt", "Texte brut");
     }
 
-    /** Enregistre ce que le tableau affiche, dans un fichier choisi par l'utilisateur. */
+    /** Enregistre les segments dans l'ordre chronologique, indépendamment du tri du tableau. */
     private void export(SubtitleExporter exporter, String extension, String description) {
-        List<Segment> segments = List.copyOf(table.getItems());
+        List<Segment> segments = exportSegments;
         if (segments.isEmpty()) {
             showError("Aucune transcription à exporter.");
             return;
@@ -154,8 +161,9 @@ public class TranscriptionController {
                 return null;
             }
         };
-        task.setOnSucceeded(e -> statusLabel.setText("Exporté : " + destination));
+        task.setOnSucceeded(e -> exportStatusLabel.setText("Exporté : " + destination));
         task.setOnFailed(e -> {
+            exportStatusLabel.setText("Échec de l’export");
             Throwable error = task.getException();
             showError("Échec de l'export : " + (error.getMessage() != null ? error.getMessage() : error.toString()));
         });
