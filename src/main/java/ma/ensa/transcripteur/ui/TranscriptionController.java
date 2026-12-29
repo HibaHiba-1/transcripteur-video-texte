@@ -1,5 +1,6 @@
 package ma.ensa.transcripteur.ui;
-
+import javafx.scene.control.TableCell;
+import javafx.scene.text.Text;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.collections.FXCollections;
 import javafx.concurrent.Task;
@@ -18,7 +19,8 @@ import ma.ensa.transcripteur.export.SubtitleExporter;
 import ma.ensa.transcripteur.export.TxtExporter;
 import ma.ensa.transcripteur.model.JobStatus;
 import ma.ensa.transcripteur.model.Segment;
-
+import javafx.geometry.Pos;
+import javafx.scene.control.ContentDisplay;
 import java.io.File;
 import java.nio.file.Path;
 import java.util.Comparator;
@@ -57,6 +59,38 @@ public class TranscriptionController {
         startCol.setCellValueFactory(c -> new ReadOnlyStringWrapper(TimeFormat.format(c.getValue().startMs())));
         endCol.setCellValueFactory(c -> new ReadOnlyStringWrapper(TimeFormat.format(c.getValue().endMs())));
         textCol.setCellValueFactory(c -> new ReadOnlyStringWrapper(c.getValue().text()));
+
+		textCol.setCellFactory(column -> new TableCell<Segment, String>() {
+		
+		    private final Label label = new Label();
+		
+		    {
+		        label.setWrapText(true);
+		        label.setMaxWidth(Double.MAX_VALUE);
+		
+		        label.prefWidthProperty().bind(widthProperty().subtract(12));
+		
+		        setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
+		        setAlignment(Pos.TOP_LEFT);
+		        setStyle("-fx-padding: 6 6 6 6;");
+		    }
+		
+		    @Override
+		    protected void updateItem(String item, boolean empty) {
+		        super.updateItem(item, empty);
+		
+		        if (empty || item == null) {
+		            setGraphic(null);
+		        } else {
+		            label.setText(item);
+		            setGraphic(label);
+		        }
+		
+		        requestLayout();
+		    }
+		});
+
+        table.setFixedCellSize(-1);
         textCol.prefWidthProperty().bind(table.widthProperty()
                 .subtract(startCol.widthProperty()).subtract(endCol.widthProperty()).subtract(24));
         table.setPlaceholder(new Label("Aucune transcription pour le moment"));
